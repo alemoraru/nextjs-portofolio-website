@@ -5,6 +5,9 @@ import { usePathname } from "next/navigation"
 import { homeIntroConfig } from "@/data/content"
 import { cn, getInitials } from "@/lib/utils"
 
+// Path prefixes that have no page of their own (only children), so they must not be links.
+const nonRoutableHrefs = ["/blog/tag"]
+
 /**
  * The "breadcrumbs" component that displays the current path as a series of links.
  */
@@ -66,6 +69,10 @@ export default function Breadcrumbs() {
             // name), so it's the only one that needs to shrink/truncate.
             const isLastSegment = i === displaySegments.length - 1
 
+            // Some segments only exist as a URL prefix (e.g. /blog/tag has no page of
+            // its own), so render them as plain text instead of a link that would 404.
+            const isLinkable = !nonRoutableHrefs.includes(href)
+
             return (
               <span
                 key={href}
@@ -74,18 +81,24 @@ export default function Breadcrumbs() {
                 <span className="text-gray-400 dark:text-gray-600 font-mono text-sm shrink-0">
                   /
                 </span>
-                <Link
-                  href={href}
-                  className={cn(
-                    "text-sm font-medium text-black dark:text-white",
-                    "hover:text-accent-500 dark:hover:text-accent-400",
-                    "transition-all duration-200 hover:underline",
-                    "underline-offset-2 decoration-accent-500/50",
-                    isLastSegment && "truncate min-w-0"
-                  )}
-                >
-                  {label}
-                </Link>
+                {!isLinkable ? (
+                  <span className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                    {label}
+                  </span>
+                ) : (
+                  <Link
+                    href={href}
+                    className={cn(
+                      "text-sm font-medium text-black dark:text-white",
+                      "hover:text-accent-500 dark:hover:text-accent-400",
+                      "transition-all duration-200 hover:underline",
+                      "underline-offset-2 decoration-accent-500/50",
+                      isLastSegment && "truncate min-w-0"
+                    )}
+                  >
+                    {label}
+                  </Link>
+                )}
               </span>
             )
           })}
